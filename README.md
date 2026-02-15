@@ -1,101 +1,89 @@
-# React CRUD (Extensible) — Test Task
+## Setup Instructions
 
-A React + TypeScript CRUD app with a **configuration-driven** user form and a mock API using **JSON Server**.
-
-## Tech
-- React (Vite) + TypeScript
-- Material UI
-- react-hook-form + zod (validation)
-- axios (API client)
-- json-server (mock backend)
-
----
-
-## Quick Start (Local)
-
-### 1) Install
+### 1) Install dependencies
 ```bash
-npm i
+npm install
 ```
 
-### 2) Run UI + Mock API together
-```bash
-npm run start
+### 2) Start Mock API (JSON-server)
+```
+npm run api
 ```
 
-- UI: http://localhost:5173
-- API: https://mock-json-web-server.onrender.com
 
----
+### Mock API runs at:
 
-## API Contract
+```
+http://localhost:3001/users
+```
 
-This app expects:
-- `GET    /users`
-- `POST   /users`
-- `PATCH  /users/:id`
-- `DELETE /users/:id`
+### 3) Start Frontend
+```
+npm run dev
+```
 
-JSON Server provides this out of the box.
 
-To switch to a real backend, set:
-- `VITE_API_BASE_URL` in `.env` (see `.env.example`)
+### App runs at:
 
----
+```
+http://localhost:5173
+```
 
-## How to Add New Fields (Extensibility)
+### 4) Environment variable (optional but recommended)
 
-Open:
-- `src/features/users/userSchema.ts`
+Create a .env file in the project root:
 
-You will find a `USER_FIELDS` array. Each field has:
-- `name` (key in the payload)
-- `label`
-- `type`
-- `required`
-- (optional) `pattern`, `minLength`, `maxLength`, `helperText`
+```
+VITE_API_BASE_URL=http://localhost:3001
+```
 
-### Example: Add Date of Birth
-Add this entry inside `USER_FIELDS`:
 
+For production, set VITE_API_BASE_URL to your deployed mock API URL
+
+
+
+
+
+## How to Add New Fields to the Form (Extensibility)
+
+The app is **config-driven**. Form inputs, validation, and table columns are generated from a single field configuration.
+
+### Step 1: Add a field in `USER_FIELDS`
+
+**File:**  
+`src/features/users/userSchema.ts`
+
+**Example: Add Address**
 ```ts
 {
-  name: 'dateOfBirth',
-  label: 'Date of Birth',
-  type: 'date',
+  name: "address",
+  label: "Address",
+  type: "text",
   required: false,
+  minLength: 5,
+  maxLength: 120
 }
 ```
+Example: Add Date of Birth
 
-That’s it:
-- The form UI will automatically render the new field.
-- Validation schema will be generated automatically.
-- Table list will show it too (as a column).
 
----
+### Step 2: Done ✅
 
-## Design Decisions / Assumptions
+No other UI changes are required:
+- Form renders the new field automatically
+- Validation updates automatically
+- Table shows the new column automatically
+- Create/Edit requests include the new field automatically
 
-- Used `PATCH` for updates to avoid sending unchanged fields.
-- Form and validation are generated from the same config to keep changes minimal.
-- Simple snackbars are used for success/error feedback.
-- Loading states are shown for list + submit actions.
+> **Backend note:** JSON-server accepts new keys automatically. For a real backend, the API/database must also support the new field.
 
 ---
 
-## Deployment Notes
+## Assumptions / Design Decisions
 
-For Vercel/Netlify, the UI can be deployed easily.
+- **Config-driven architecture:** `USER_FIELDS` is the single source of truth for field rendering + validation + table columns.
+- **Validation:** Implemented using **Zod** + **React Hook Form** for clean, scalable rules.
+- **Mock API:** Uses **JSON-server** when a real API is not provided.
+- **Updates:** Edit mode sends only changed fields (patch-style update) to reduce unnecessary payload.
+- **UI/UX:** Material UI used for a clean, professional, responsive interface with clear loading/error states.
 
-If you need the mock API in production, deploy JSON Server separately (e.g., Render/Fly.io) and point
-`VITE_API_BASE_URL` to that hosted URL.
-
----
-
-## Suggested Git Commits
-
-- `chore: scaffold vite + ts`
-- `feat: config-driven user form`
-- `feat: crud api integration`
-- `ui: add mui layout + snackbar`
-- `docs: add setup + extensibility notes`
